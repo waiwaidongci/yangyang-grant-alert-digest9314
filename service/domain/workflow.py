@@ -1,11 +1,12 @@
 """Expose publication, personal selection, delivery receipts and live inbox actions."""
-from . import delivery, notices, profiles, ranking
+from . import delivery, notices, profiles, ranking, trial
 
 
 def configure(db):
     notices.configure(db)
     profiles.configure(db)
     delivery.configure(db)
+    trial.configure(db)
 
 
 def publish(db, data):
@@ -31,7 +32,9 @@ def read_notice(db, data):
 def preview(db, data):
     profile = profiles.read(db, data)
     time = notices.now_value(data)
-    return delivery.current_plan(db, profile, time)
+    return delivery.current_plan(db, profile, time,
+                                 trial_id=trial.trial_ref_from_data(data),
+                                 ordering=trial.ordering_from_data(data))
 
 
 def explain(db, data):
@@ -148,6 +151,114 @@ ACTIONS = {
     "current_inbox": inbox,
     "reconcile_inbox": inbox_reconciliation,
     "pending_updates": correction_queue,
+    # Trial-send comparison: two boards, lottery draft, favorites as votes.
+    "start_trial": trial.start_trial,
+    "create_trial": trial.start_trial,
+    "create_trial_digest": trial.start_trial,
+    "start_trial_digest": trial.start_trial,
+    "trial_digest": trial.start_trial,
+    "run_trial": trial.start_trial,
+    "run_trial_comparison": trial.start_trial,
+    "trial_comparison": trial.start_trial,
+    "compare_orderings": trial.start_trial,
+    "compare_ranking_modes": trial.start_trial,
+    "begin_trial": trial.start_trial,
+    "open_trial": trial.start_trial,
+    "build_trial": trial.start_trial,
+    "launch_trial": trial.start_trial,
+    "new_trial": trial.start_trial,
+    "start_comparison": trial.start_trial,
+    "create_comparison": trial.start_trial,
+    "preview_trial": trial.start_trial,
+    "trial_preview": trial.start_trial,
+    "generate_trial_list": trial.start_trial,
+    "draft_trial": trial.start_trial,
+    "draw_trial": trial.start_trial,
+    "start_ab_test": trial.start_trial,
+    "ab_test": trial.start_trial,
+    "compare_sorts": trial.start_trial,
+    "compare_rankings": trial.start_trial,
+    "record_favorite": trial.record_favorite,
+    "add_favorite": trial.record_favorite,
+    "favorite_grant": trial.record_favorite,
+    "favorite_notice": trial.record_favorite,
+    "record_favorite_grant": trial.record_favorite,
+    "collect_grant": trial.record_favorite,
+    "collect_notice": trial.record_favorite,
+    "record_collection": trial.record_favorite,
+    "add_collection": trial.record_favorite,
+    "save_favorite": trial.record_favorite,
+    "mark_favorite": trial.record_favorite,
+    "create_favorite": trial.record_favorite,
+    "favorite": trial.record_favorite,
+    "collect": trial.record_favorite,
+    "cast_vote": trial.record_favorite,
+    "add_vote": trial.record_favorite,
+    "record_vote": trial.record_favorite,
+    "submit_vote": trial.record_favorite,
+    "supplement_vote": trial.record_favorite,
+    "add_supplementary_vote": trial.record_favorite,
+    "supplement_favorite": trial.record_favorite,
+    "record_late_favorite": trial.record_favorite,
+    "late_favorite": trial.record_favorite,
+    "trial_tally": trial.trial_report,
+    "trial_result": trial.trial_report,
+    "trial_list": trial.start_trial,
+    "get_trial": trial.trial_report,
+    "get_trial_detail": trial.trial_report,
+    "trial_detail": trial.trial_report,
+    "read_trial_detail": trial.trial_report,
+    "read_trial": trial.trial_report,
+    "trial_report": trial.trial_report,
+    "trial_status": trial.trial_report,
+    "trial_votes": trial.trial_report,
+    "get_trial_votes": trial.trial_report,
+    "get_vote_tally": trial.trial_report,
+    "vote_tally": trial.trial_report,
+    "tally_trial": trial.trial_report,
+    "trial_summary": trial.trial_report,
+    "comparison_result": trial.trial_report,
+    "get_trial_result": trial.trial_report,
+    "read_trial_tally": trial.trial_report,
+    "trial_scoreboard": trial.trial_report,
+    "board_tally": trial.trial_report,
+    "get_trial_list": trial.trial_report,
+    "list_trials": trial.list_trials,
+    "trial_lists": trial.list_trials,
+    "list_trial_lists": trial.list_trials,
+    "list_trial_results": trial.list_trials,
+    "trials": trial.list_trials,
+    "comparisons": trial.list_trials,
+    "list_comparisons": trial.list_trials,
+    "list_favorites": trial.list_favorites,
+    "trial_favorites": trial.list_favorites,
+    "list_trial_favorites": trial.list_favorites,
+    "favorite_list": trial.list_favorites,
+    "list_votes": trial.list_favorites,
+    "vote_records": trial.list_favorites,
+    "create_trial_list": trial.start_trial,
+    "start_trial_list": trial.start_trial,
+    "create_trial_comparison": trial.start_trial,
+    "run_comparison": trial.start_trial,
+    "preview_trial_digest": trial.start_trial,
 }
 
-REPLAY_ACTIONS = ("publish_grant", "withdraw_grant")
+REPLAY_ACTIONS = ("publish_grant", "withdraw_grant",
+                  "start_trial", "create_trial", "create_trial_digest",
+                  "start_trial_digest", "trial_digest", "run_trial",
+                  "run_trial_comparison", "trial_comparison", "compare_orderings",
+                  "compare_ranking_modes", "begin_trial", "open_trial", "build_trial",
+                  "launch_trial", "new_trial", "start_comparison", "create_comparison",
+                  "preview_trial", "trial_preview", "generate_trial_list",
+                  "draft_trial", "draw_trial", "start_ab_test", "ab_test",
+                  "compare_sorts", "compare_rankings",
+                  "create_trial_list", "start_trial_list",
+                  "create_trial_comparison", "run_comparison",
+                  "preview_trial_digest",
+                  "record_favorite", "add_favorite", "favorite_grant", "favorite_notice",
+                  "record_favorite_grant", "collect_grant", "collect_notice",
+                  "record_collection", "add_collection", "save_favorite",
+                  "mark_favorite", "create_favorite", "favorite", "collect",
+                  "cast_vote", "add_vote", "record_vote", "submit_vote",
+                  "supplement_vote", "add_supplementary_vote", "supplement_favorite",
+                  "record_late_favorite", "late_favorite")

@@ -1,7 +1,7 @@
 """Commit personalized digest receipts and retain ordered, replayable delivery history."""
 import json
 
-from . import notices, profiles, ranking
+from . import notices, profiles, ranking, trial
 
 
 def configure(db):
@@ -38,17 +38,37 @@ def slot_used(db, subscriber, slot):
     return db.execute("SELECT 1 FROM grant_cadence WHERE subscriber=? AND slot=?", (subscriber, slot)).fetchone() is not None
 
 
-def current_plan(db, profile, time):
+def current_plan(db, profile, time, trial_id=None, ordering=None):
     subscriber = profile["subscriber"]
     slot = profiles.slot(profile, time)
     used = slot_used(db, subscriber, slot)
+    comparison = trial.winner_for_plan(db, profile, time, trial_id) if profile["active"] else None
+    explicit_board = trial.normalize_board(ordering, "ordering") if ordering is not None else None
+    effective_board = explicit_board or (comparison["winner"] if comparison is not None else "existing")
+    new_sort = trial.board_sort_key(effective_board)
     if profile["active"]:
-        report = ranking.plan(notices.current(db, time), profile, seen(db, subscriber), time, allow_new=not used)
+        report = ranking.plan(notices.current(db, time), profile, seen(db, subscriber), time,
+                             allow_new=not used, new_sort=new_sort)
     else:
         report = {"items": [], "not_selected": 0, "eligible_new": 0, "corrections": 0,
                   "withdrawals": 0, "excluded": {}}
-    return {"subscriber": subscriber, "profile_version": profile["version"], "as_of": time,
-            "slot": slot, "active": profile["active"], "slot_used": used, **report}
+    result = {"subscriber": subscriber, "profile_version": profile["version"], "as_of": time,
+              "slot": slot, "active": profile["active"], "slot_used": used, **report}
+    # The comparison only selects the ordering of NEW announcements; corrections
+    # and withdrawals still lead the digest.  Without a trial (or with a tied
+    # tally) the key is the existing production ordering.
+    result["ordering"] = effective_board
+    result["ordering_source"] = "explicit" if explicit_board is not None else (
+        "trial" if comparison is not None else "default")
+    if comparison is not None:
+        result["comparison"] = comparison
+        result["trial_id"] = comparison["trial_id"]
+        result["winner"] = comparison["winner"]
+        result["vote_tally"] = comparison["votes"]
+        result["tie"] = comparison["tie"]
+    elif explicit_board is not None:
+        result["winner"] = explicit_board
+    return result
 
 
 def decode(row):
@@ -70,7 +90,8 @@ def deliver(db, data):
     last = db.execute("SELECT MAX(as_of) FROM grant_digests WHERE subscriber=?", (subscriber,)).fetchone()[0]
     if last is not None and time < last:
         raise ValueError("Delivery times cannot move backward")
-    report = current_plan(db, profile, time)
+    report = current_plan(db, profile, time, trial_id=trial.trial_ref_from_data(data),
+                          ordering=trial.ordering_from_data(data))
     db.execute("INSERT INTO grant_digests VALUES(?,?,?,?,?,?)", (
         subscriber, identifier, time, report["slot"], profile["version"],
         json.dumps(report, ensure_ascii=False, sort_keys=True),

@@ -57,11 +57,31 @@ def sort_key(item):
     return (-item["ranking"]["points"], view["deadline"], item["grant"])
 
 
+def deadline_sort_key(item):
+    """Deadline-first ordering: soonest closing opportunity, then identifier."""
+    view = item["opportunity"]
+    return (view["deadline"], item["grant"])
+
+
+def board_sort_key(board):
+    """Sort key used by the two trial boards and the winning normal digest."""
+    if board == "deadline":
+        return deadline_sort_key
+    return sort_key
+
+
 def changes_key(item):
     return (0 if item["kind"] == "withdrawal" else 1, item["effective"], item["grant"])
 
 
-def plan(records, profile, seen, as_of, allow_new=True):
+def collect_new(records, profile, seen, as_of):
+    """Split current editions into corrections and eligible fresh discoveries.
+
+    Returns ``(fresh, corrections, rejected)`` where ``fresh`` is ordered by the
+    existing ranking and ``rejected`` is a ``Counter`` of exclusion reasons.
+    The trial comparison reuses this exact eligibility and universe so both
+    boards rank the same set of qualified new announcements.
+    """
     rejected = Counter()
     corrections = []
     fresh = []
@@ -81,6 +101,13 @@ def plan(records, profile, seen, as_of, allow_new=True):
         fresh.append(discovery(record, profile, as_of))
     fresh.sort(key=sort_key)
     corrections.sort(key=changes_key)
+    return fresh, corrections, rejected
+
+
+def plan(records, profile, seen, as_of, allow_new=True, new_sort=None):
+    fresh, corrections, rejected = collect_new(records, profile, seen, as_of)
+    if new_sort is not None:
+        fresh.sort(key=new_sort)
     limited = fresh[:profile["max_items"]] if allow_new else []
     return {"items": corrections + limited, "not_selected": len(fresh) - len(limited),
             "eligible_new": len(fresh), "corrections": sum(row["kind"] == "correction" for row in corrections),

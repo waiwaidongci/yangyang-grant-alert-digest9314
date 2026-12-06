@@ -1,0 +1,143 @@
+[
+  {
+    "action": "save_subscription",
+    "data": {
+      "subscriber": "trial-coop",
+      "version": 1,
+      "regions": ["north-district"],
+      "applicants": ["cooperative"],
+      "topics": ["workshops"],
+      "priority_topics": ["workshops"],
+      "muted_topics": [],
+      "max_items": 5
+    },
+    "expect": {"version": 1, "active": true}
+  },
+  {
+    "action": "publish_grant",
+    "data": {
+      "grant": "beta",
+      "version": 1,
+      "publisher": "civic-fund",
+      "effective": "2026-12-01T08:00:00Z",
+      "title": "Beta workshop",
+      "description": "Near deadline local workshop with priority topic.",
+      "region": "north-district",
+      "deadline": "2026-12-03T08:00:00Z",
+      "max_amount": 3000,
+      "topics": ["workshops"],
+      "applicants": ["cooperative"]
+    },
+    "expect": {"state": "active"}
+  },
+  {
+    "action": "publish_grant",
+    "data": {
+      "grant": "alpha",
+      "version": 1,
+      "publisher": "civic-fund",
+      "effective": "2026-12-01T08:00:00Z",
+      "title": "Alpha workshop",
+      "description": "High-score local grant with a later deadline.",
+      "region": "north-district",
+      "deadline": "2026-12-10T08:00:00Z",
+      "max_amount": 4000,
+      "topics": ["workshops"],
+      "applicants": ["cooperative"]
+    },
+    "expect": {"state": "active"}
+  },
+  {
+    "action": "publish_grant",
+    "data": {
+      "grant": "gamma",
+      "version": 1,
+      "publisher": "civic-fund",
+      "effective": "2026-12-01T08:00:00Z",
+      "title": "Gamma quick turn",
+      "description": "National grant closing soonest.",
+      "region": "national",
+      "deadline": "2026-12-02T08:00:00Z",
+      "max_amount": 2500,
+      "topics": ["workshops"],
+      "applicants": ["cooperative"]
+    },
+    "expect": {"state": "active"}
+  },
+  {
+    "action": "publish_grant",
+    "data": {
+      "grant": "delta",
+      "version": 1,
+      "publisher": "civic-fund",
+      "effective": "2026-12-01T08:00:00Z",
+      "title": "Delta distant",
+      "description": "National grant with the latest deadline.",
+      "region": "national",
+      "deadline": "2026-12-20T08:00:00Z",
+      "max_amount": 1500,
+      "topics": ["workshops"],
+      "applicants": ["cooperative"]
+    },
+    "expect": {"state": "active"}
+  },
+  {
+    "action": "start_trial",
+    "data": {
+      "subscriber": "trial-coop",
+      "as_of": "2026-12-01T12:00:00Z",
+      "trial_id": "trial-demo",
+      "first": "existing"
+    },
+    "expect": {
+      "first": "existing",
+      "eligible_new": 4,
+      "draft_order": ["beta", "gamma", "alpha", "delta"],
+      "winner": "existing",
+      "tie": true
+    }
+  },
+  {
+    "action": "record_favorite",
+    "data": {
+      "subscriber": "trial-coop",
+      "trial_id": "trial-demo",
+      "grants": ["gamma", "gamma"]
+    },
+    "expect": {"winner": "deadline", "favorite_count": 2, "count": 2}
+  },
+  {
+    "action": "preview_digest",
+    "data": {
+      "subscriber": "trial-coop",
+      "as_of": "2026-12-01T12:00:00Z"
+    },
+    "expect": {"ordering": "deadline", "winner": "deadline"}
+  },
+  {
+    "action": "deliver_digest",
+    "data": {
+      "subscriber": "trial-coop",
+      "as_of": "2026-12-01T12:00:00Z",
+      "digest": "trial-normal"
+    },
+    "expect": {"ordering": "deadline", "replayed": false}
+  },
+  {
+    "action": "deliver_digest",
+    "data": {
+      "subscriber": "trial-coop",
+      "as_of": "2026-12-01T12:00:00Z",
+      "digest": "trial-normal"
+    },
+    "expect": {"replayed": true}
+  },
+  {
+    "action": "trial_tally",
+    "data": {
+      "subscriber": "trial-coop",
+      "trial_id": "trial-demo"
+    },
+    "expect": {"winner": "deadline", "favorite_count": 2}
+  }
+]

@@ -1,0 +1,217 @@
+[
+  {
+    "action": "save_subscription",
+    "data": {
+      "subscriber": "workshop-coop",
+      "version": 1,
+      "regions": [
+        "north-district"
+      ],
+      "applicants": [
+        "cooperative"
+      ],
+      "topics": [
+        "workshops",
+        "accessibility"
+      ],
+      "priority_topics": [
+        "workshops"
+      ],
+      "muted_topics": [
+        "construction"
+      ],
+      "max_items": 1
+    },
+    "expect": {
+      "version": 1,
+      "active": true
+    }
+  },
+  {
+    "action": "publish_grant",
+    "data": {
+      "grant": "tool-share",
+      "version": 1,
+      "publisher": "civic-fund",
+      "effective": "2026-12-01T08:00:00Z",
+      "title": "Tool training and share",
+      "description": "Community training for volunteer makers.",
+      "region": "north-district",
+      "deadline": "2026-12-08T08:00:00Z",
+      "max_amount": 2000,
+      "topics": [
+        "workshops"
+      ],
+      "applicants": [
+        "cooperative"
+      ]
+    },
+    "expect": {
+      "version": 1,
+      "state": "active"
+    }
+  },
+  {
+    "action": "publish_grant",
+    "data": {
+      "grant": "public-ramp",
+      "version": 1,
+      "publisher": "civic-fund",
+      "effective": "2026-12-01T08:00:00Z",
+      "title": "Public access lessons",
+      "description": "Community training for volunteer makers.",
+      "region": "national",
+      "deadline": "2026-12-14T08:00:00Z",
+      "max_amount": 5000,
+      "topics": [
+        "accessibility"
+      ],
+      "applicants": [
+        "cooperative"
+      ]
+    },
+    "expect": {
+      "version": 1,
+      "state": "active"
+    }
+  },
+  {
+    "action": "preview_digest",
+    "data": {
+      "subscriber": "workshop-coop",
+      "as_of": "2026-12-01T12:00:00Z"
+    },
+    "expect": {
+      "eligible_new": 2,
+      "not_selected": 1
+    }
+  },
+  {
+    "action": "deliver_digest",
+    "data": {
+      "subscriber": "workshop-coop",
+      "as_of": "2026-12-01T12:00:00Z",
+      "digest": "initial-digest"
+    },
+    "expect": {
+      "replayed": false,
+      "corrections": 0
+    }
+  },
+  {
+    "action": "deliver_digest",
+    "data": {
+      "subscriber": "workshop-coop",
+      "as_of": "2026-12-01T12:00:00Z",
+      "digest": "initial-digest"
+    },
+    "expect": {
+      "replayed": true
+    }
+  },
+  {
+    "action": "publish_grant",
+    "data": {
+      "grant": "tool-share",
+      "version": 2,
+      "publisher": "civic-fund",
+      "effective": "2026-12-02T08:00:00Z",
+      "title": "Tool training and share",
+      "description": "Community training for volunteer makers.",
+      "region": "south-district",
+      "deadline": "2026-12-14T08:00:00Z",
+      "max_amount": 2000,
+      "topics": [
+        "workshops"
+      ],
+      "applicants": [
+        "cooperative"
+      ]
+    },
+    "expect": {
+      "version": 2,
+      "state": "active"
+    }
+  },
+  {
+    "action": "pending_updates",
+    "data": {
+      "subscriber": "workshop-coop",
+      "as_of": "2026-12-02T08:00:00Z"
+    },
+    "expect": {
+      "corrections": 1,
+      "withdrawals": 0
+    }
+  },
+  {
+    "action": "deliver_digest",
+    "data": {
+      "subscriber": "workshop-coop",
+      "as_of": "2026-12-02T08:00:00Z",
+      "digest": "second-digest"
+    },
+    "expect": {
+      "corrections": 1,
+      "withdrawals": 0
+    }
+  },
+  {
+    "action": "withdraw_grant",
+    "data": {
+      "grant": "tool-share",
+      "version": 3,
+      "publisher": "civic-fund",
+      "effective": "2026-12-03T08:00:00Z",
+      "reason": "The funding round has been cancelled."
+    },
+    "expect": {
+      "version": 3,
+      "state": "withdrawn"
+    }
+  },
+  {
+    "action": "audit_digest_sources",
+    "data": {
+      "subscriber": "workshop-coop",
+      "digest": "initial-digest",
+      "as_of": "2026-12-03T08:00:00Z"
+    },
+    "expect": {
+      "items": [
+        {
+          "grant": "tool-share",
+          "delivered_version": 1,
+          "current_version": 3,
+          "state": "withdrawn"
+        }
+      ]
+    }
+  },
+  {
+    "action": "deliver_digest",
+    "data": {
+      "subscriber": "workshop-coop",
+      "as_of": "2026-12-03T08:00:00Z",
+      "digest": "final-digest"
+    },
+    "expect": {
+      "corrections": 0,
+      "withdrawals": 1
+    }
+  },
+  {
+    "action": "subscription_ledger",
+    "data": {
+      "subscriber": "workshop-coop"
+    },
+    "expect": {
+      "receipts": 3,
+      "delivered": {
+        "new": 2,
+        "corrections": 1,
+        "withdrawals": 1
+      }
+    }
+  }
+]
